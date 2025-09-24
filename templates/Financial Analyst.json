@@ -1,0 +1,564 @@
+{
+  "name": "Financial Analyst",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "options": {}
+      },
+      "id": "24e0f474-ac40-43cd-ada2-eefc3789e4e2",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -1656,
+        1296
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "PnjNG9NAWkGjrm0e",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9128e9e7-d1b8-4e89-8422-849b8dd519d8",
+              "name": "query",
+              "type": "string",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc8706d3-f48b-47e9-b168-1f07fbebeedd",
+      "name": "Set Query",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1376,
+        1072
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a financial analyst. Retrieve the name of a stock or cryptocurrency in the user request. Return only the stock or cryptocurrency name and its exchange:symbol. Do not add any comment or analysis"
+        }
+      },
+      "id": "37e811eb-a262-4cab-b638-c7f3a64bc387",
+      "name": "Crypto News & Sentiment Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -1728,
+        1072
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "numberInputs": 10
+      },
+      "id": "a5c6753f-bccc-495d-af51-4888b40aeae7",
+      "name": "Merge All Articles",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        -928,
+        944
+      ],
+      "typeVersion": 3.1
+    },
+    {
+      "parameters": {
+        "jsCode": "const q   = $node[\"Set Query\"].json.query;\nconst list = items\n  .map(i => `- ${i.json.title} (${i.json.link})`)\n  .join(\"\\n\");\nconst prompt = `\nYou are a financial analyst.\nSummarize current news and market sentiment for **${q}** or its asset class based on these articles:\n${list}\n\nAnswer in 3 parts:\n1. Summary of News\n2. Market Sentiment\n`;\nreturn [{ json: { prompt } }];"
+      },
+      "id": "5f668551-6614-4d7f-b563-07ed241e8e7e",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -480,
+        1072
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "## ✅ How to Use This Template\n \n🛠 1. Connect your Telegram bot\n🤖 2. Add your OpenAI credentials\n📰 3. Customize the RSS feeds (optional)\n✅ 4. Start your bot and send a query like “Bitcoin” or “NFT”",
+        "width": 520
+      },
+      "id": "0785cb66-9a6b-4e76-a3ad-0a710fc3367d",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        128
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1952,
+        1072
+      ],
+      "id": "e8bff59f-7cf3-46d8-9ef2-1575b4b5480f",
+      "name": "When chat message received",
+      "webhookId": "9d782558-6a5b-4ffb-a1fc-ef63a93a78b9"
+    },
+    {
+      "parameters": {
+        "url": "https://www.investing.com/rss/news_25.rss",
+        "options": {}
+      },
+      "id": "dc2add35-069b-4ce7-99f3-a1c0337928b6",
+      "name": "RSS Investing.com",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        304
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+        "options": {}
+      },
+      "id": "b4c1d199-857c-4b26-a425-512a39793d17",
+      "name": "RSS Dow Jones",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        496
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://www.cnbc.com/id/20409666/device/rss/rss.html?x=1",
+        "options": {}
+      },
+      "id": "62da9b2a-715e-4aa0-bedb-5c67442ee719",
+      "name": "RSS CNBC",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        688
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://stockcharts.com/articles/atom.xml",
+        "options": {}
+      },
+      "id": "18992887-c99e-4a57-bfcb-d78b6f4d66bb",
+      "name": "RSS Stockcharts",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        880
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://thebrownreport.com/blog/feed/",
+        "options": {}
+      },
+      "id": "2001dfc7-386c-492b-b812-4cd9760c1c0c",
+      "name": "RSS Brownreport",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        1072
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://www.terrystips.com/blog/feed/",
+        "options": {}
+      },
+      "id": "2a379a4d-cf8f-44a1-a867-8578718eb080",
+      "name": "RSS Terrystips",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        1264
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://divhut.com/feed/",
+        "options": {}
+      },
+      "id": "8825e185-77c0-418a-98ce-6d9f954abd20",
+      "name": "RSS Divhut",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        1456
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://feeds2.feedburner.com/typepad/wishingwealth",
+        "options": {}
+      },
+      "id": "3ea74c86-2a8b-483d-bb15-f805c70c91f9",
+      "name": "RSS FeedBurner",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        1648
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "https://tradersblog.semwealth.com/rss/",
+        "options": {}
+      },
+      "id": "e1240d4e-5075-4454-a5f9-94ca1c31e1d0",
+      "name": "RSS SEMWealth",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        -1152,
+        1840
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Get all input items from different data feeds\nconst allItems = $input.all();\n\n// Initialize array to store processed news items\nconst processedNews = [];\n\n// Process each item from all data feeds\nallItems.forEach((item, index) => {\n  // Extract data from the item (handles different possible structures)\n  const data = item.json;\n  \n  // Create a standardized news object with only title, summary, and content\n  const newsItem = {\n    title: extractField(data, ['title', 'headline', 'name', 'subject']),\n    summary: extractField(data, ['summary', 'description', 'excerpt', 'abstract', 'snippet']),\n    content: extractField(data, ['content', 'body', 'text', 'article', 'full_text', 'message']),\n    // Optional: Add source information for tracking\n    source_index: index,\n    original_keys: Object.keys(data) // For debugging purposes\n  };\n  \n  // Only add items that have at least a title\n  if (newsItem.title) {\n    processedNews.push(newsItem);\n  }\n});\n\n// Helper function to extract field value from different possible key names\nfunction extractField(data, possibleKeys) {\n  for (const key of possibleKeys) {\n    // Check for exact match (case-sensitive)\n    if (data[key] && typeof data[key] === 'string') {\n      return data[key].trim();\n    }\n    \n    // Check for case-insensitive match\n    const lowerKey = key.toLowerCase();\n    for (const dataKey in data) {\n      if (dataKey.toLowerCase() === lowerKey && typeof data[dataKey] === 'string') {\n        return data[dataKey].trim();\n      }\n    }\n  }\n  \n  // If no match found, return null\n  return null;\n}\n\n// Return the processed news items\n// Each item will be processed as a separate workflow item in n8n\nreturn processedNews.map(item => ({ json: item }));"
+      },
+      "id": "45cbc8a1-86e8-4d94-813a-6b2cf5a5ba1a",
+      "name": "Filter Items",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -704,
+        1072
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      text: $input.first().json.output\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        1072
+      ],
+      "id": "a6747d08-a547-435b-a18f-e4c1fd5d0e67",
+      "name": "Format Response"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "options": {
+          "systemMessage": "You are a financial analyst. Summarize the market sentiment clearly and concisely in less than 100 words. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        1072
+      ],
+      "id": "b65a9721-e2a4-41e0-bc6c-f127a3498151",
+      "name": "AI Agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set Query": {
+      "main": [
+        [
+          {
+            "node": "RSS Investing.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Dow Jones",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS CNBC",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Stockcharts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Brownreport",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Terrystips",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Divhut",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS FeedBurner",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS SEMWealth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Crypto News & Sentiment Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All Articles": {
+      "main": [
+        [
+          {
+            "node": "Filter Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crypto News & Sentiment Agent": {
+      "main": [
+        [
+          {
+            "node": "Set Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Crypto News & Sentiment Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Investing.com": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Dow Jones": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS CNBC": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "RSS Stockcharts": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "RSS Brownreport": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "RSS Terrystips": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "RSS Divhut": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 7
+          }
+        ]
+      ]
+    },
+    "RSS FeedBurner": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 8
+          }
+        ]
+      ]
+    },
+    "RSS SEMWealth": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 9
+          }
+        ]
+      ]
+    },
+    "Filter Items": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "67c316f4-411a-4fc6-a0ac-e66d74dbe32f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2219bc5ab6ff2bb76eb18fec7e708762f0f4619815819fdeb3296328efa73821"
+  },
+  "id": "zdkLyEFZ327UXn6L",
+  "tags": [
+    {
+      "name": "publish",
+      "id": "AgDmNnJo4DgmlGc9",
+      "createdAt": "2025-09-21T16:03:49.285Z",
+      "updatedAt": "2025-09-21T16:03:49.285Z"
+    },
+    {
+      "name": "schedule",
+      "id": "QUv5NJbDywwPyb4u",
+      "createdAt": "2025-09-21T16:03:49.275Z",
+      "updatedAt": "2025-09-21T16:03:49.275Z"
+    },
+    {
+      "name": "social media",
+      "id": "YroAoXbImpa35fVn",
+      "createdAt": "2025-09-21T16:03:49.252Z",
+      "updatedAt": "2025-09-21T16:03:49.252Z"
+    },
+    {
+      "name": "blotato",
+      "id": "yZAbVGm57JY74Gqn",
+      "createdAt": "2025-09-21T16:03:49.266Z",
+      "updatedAt": "2025-09-21T16:03:49.266Z"
+    }
+  ]
+}

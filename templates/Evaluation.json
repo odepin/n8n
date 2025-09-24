@@ -1,0 +1,291 @@
+{
+  "name": "Evaluation",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bff1605-23ba-42c4-bb58-6762420fe256",
+              "name": "subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "96fc28f4-50b5-406a-b0c3-c4e3ce2ebae9",
+              "name": "text",
+              "value": "={{ $json.Content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        -96
+      ],
+      "id": "f0c01bb6-d49f-41b6-b7e6-fb3b895a7cf8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $json.subject }}\n\nContent: {{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Here are the categories to chose from:\n\nDistributed Systems & Multi-Agent Systems\nSearch Algorithms & Optimization\nMachine Learning & Learning Systems\nHuman-Computer Interaction & User Interfaces\nKnowledge Representation & Reasoning"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        -96
+      ],
+      "id": "a21fcbd1-7152-487c-8bc6-305c45304d0d",
+      "name": "Tagging Agent"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"description\": \"the category of the paper\"\n    }\n  },\n  \"required\": [\"category\"]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        128
+      ],
+      "id": "35a151c3-9728-44c0-b828-aeeca789ea5a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "checkIfEvaluating"
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        -96
+      ],
+      "id": "f6e15517-cb74-4c35-91e4-1ed9b5b189f4",
+      "name": "Evaluation"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1SlHqvBPRGuCzHruoTAAp6jkN3v170xT99UI2LEFOR5o",
+          "mode": "list",
+          "cachedResultName": "Classification",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SlHqvBPRGuCzHruoTAAp6jkN3v170xT99UI2LEFOR5o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SlHqvBPRGuCzHruoTAAp6jkN3v170xT99UI2LEFOR5o/edit#gid=0"
+        },
+        "outputs": {
+          "values": [
+            {
+              "outputName": "Actual Category",
+              "outputValue": "={{ $('Tagging Agent').item.json.output.category }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.7,
+      "position": [
+        1184,
+        -96
+      ],
+      "id": "49a7f1fc-f082-4f7c-866b-f730e3afde59",
+      "name": "Set Outputs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZzMkFDnl4ZtnDVR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "setMetrics",
+        "metric": "categorization",
+        "expectedAnswer": "={{ $('When fetching a dataset row').item.json['Expected Category'] }}",
+        "actualAnswer": "={{ $('Tagging Agent').item.json.output.category }}",
+        "options": {
+          "metricName": "Category"
+        }
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.7,
+      "position": [
+        1408,
+        -96
+      ],
+      "id": "634896a8-68e9-4234-9eb9-8987bee38a6c",
+      "name": "Category"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        128
+      ],
+      "id": "e3174990-00dd-491a-a4c7-9541c7e3695e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "kWHiUUspWj5WU4H3",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1SlHqvBPRGuCzHruoTAAp6jkN3v170xT99UI2LEFOR5o",
+          "mode": "list",
+          "cachedResultName": "Classification",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SlHqvBPRGuCzHruoTAAp6jkN3v170xT99UI2LEFOR5o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SlHqvBPRGuCzHruoTAAp6jkN3v170xT99UI2LEFOR5o/edit#gid=0"
+        }
+      },
+      "type": "n8n-nodes-base.evaluationTrigger",
+      "typeVersion": 4.6,
+      "position": [
+        160,
+        -96
+      ],
+      "id": "a269d952-87e6-431c-994e-5f493bb593e9",
+      "name": "When fetching a dataset row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZzMkFDnl4ZtnDVR",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Tagging Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Tagging Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tagging Agent": {
+      "main": [
+        [
+          {
+            "node": "Evaluation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluation": {
+      "main": [
+        [
+          {
+            "node": "Set Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Outputs": {
+      "main": [
+        [
+          {
+            "node": "Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Category": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Tagging Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When fetching a dataset row": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ca5b800a-7a24-4a24-bca2-1c9bcfb272a9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "48cf34d90ad032c438f61f8daaa45f8748649c47d1319796e8e3e16e32f7f09f"
+  },
+  "id": "htG5Gc2JJmDXaCSs",
+  "tags": []
+}

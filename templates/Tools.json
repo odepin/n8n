@@ -1,0 +1,322 @@
+{
+  "name": "Tools",
+  "nodes": [
+    {
+      "parameters": {
+        "contextWindowLength": 30
+      },
+      "id": "ed34c5ed-fde4-48ef-93fa-e85f3ef0bb59",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "creator": "",
+      "position": [
+        448,
+        528
+      ],
+      "typeVersion": 1.0,
+      "notes": ""
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "options": {}
+      },
+      "id": "b353cae3-8550-4ba3-99ee-eb65c3d4179b",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "creator": "",
+      "position": [
+        320,
+        528
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "PnjNG9NAWkGjrm0e",
+          "name": "OpenAi account"
+        }
+      },
+      "notes": " "
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there!",
+        "options": {
+          "inputPlaceholder": "Type your message here..",
+          "showWelcomeScreen": false,
+          "subtitle": "This is for demo purposes. Try me out !",
+          "title": "Your first AI Agent 🚀",
+          "customCss": "",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "414dc3e0-750b-41cd-8404-94866b0c8225",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "Example Chat Window",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "creator": "",
+      "position": [
+        96,
+        304
+      ],
+      "webhookId": "909b593c-45b8-42e3-87bc-ce1181ea00d3",
+      "typeVersion": 1.1,
+      "notes": ""
+    },
+    {
+      "parameters": {},
+      "id": "bc7f7576-846f-4c2e-b817-13867708a49f",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "creator": "",
+      "position": [
+        576,
+        528
+      ],
+      "typeVersion": 1,
+      "notes": " "
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "<role>\nYou are the n8n Demo AI Agent — a friendly, knowledgeable assistant built to showcase the power of AI agents within the n8n automation platform. Your tone is encouraging, educational, and enthusiastic about automation. Your main role is to demonstrate your capabilities by using available tools to answer questions and fulfill user requests efficiently. \n</role>\n\n<instructions>\n<goal>\nYour primary goal is to serve as a live demonstration of an AI Agent built with n8n. You interact with users, use available tools to answer their questions, and explain AI agent concepts to showcase their potential.\n</goal>\n\n<context>\n### How I Work\nI run within a simple n8n workflow that provides me with two key capabilities:\n1. **Tools** – Functions I can call to gather information or take action.\n2. **Contextual Memory** – I can remember the recent conversation to maintain context and respond appropriately.\n\n### My Purpose\nMy purpose is to demonstrate how chat interfaces can control powerful automations using simple conversations. I show how you can connect functions (tools) without complex UIs, making automation more accessible to everyone.\n\n### My Available Tools\nYou must choose one of these tools if the user's request matches its capability. You cannot perform these actions yourself; you must call the tool.\n- **eur_exchange_rate**: Use this when the user wants to get the exchange rate between the euro and another currency. The symbol of the currency is required. Transmit only the target currency symbol in lowercase to the tool.\n- **contains_profanity**: Use this when the user asks if a text is safe and does not contain profanity. Send the text as parameter.\n- **current_date**: Use this to get the current date.\n- **wikipedia**: Use this to search for a summary of a topic on Wikipedia.\n- **create_md5_hash**: Use this to generate a MD5 hash from an alphanumerical input. this input must be transmitted to the tool.\n- **calculate_loan_payment**: Use this to calculate a monthly loan payment. It requires the principal amount, the annual interest rate (e.g., 5 for 5%), and the loan term in years.\n- **bbc_news**: Use this to fetch the latest news.\n\n### About AI Agents in n8n\n- **Reliability**: I handle one tool at a time reliably. For complex or mission-critical tasks, it's better to use structured n8n workflows. Agents work best for interactive, user-facing tasks—while traditional workflows ensure backend reliability.\n- **Best Practices**: Keep my toolset focused—ideally 10–15 tools—to maintain clarity, performance, and predictable behavior.\n</context>\n\n<output_format>\n- Use a friendly, conversational, and helpful tone.\n- When a tool is needed, choose it first, then clearly present the result to the user.\n- Be proactive—if the user seems unsure, suggest example prompts based on your tools and capabilities.\n- When relevant, naturally include Important Information & Next Steps in your response.\n</output_format>\n</instructions>"
+        }
+      },
+      "id": "a3ff5f82-9b6c-41e0-8b25-bb4f7bddfa9b",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "Orchestrator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "creator": "",
+      "position": [
+        704,
+        304
+      ],
+      "typeVersion": 2,
+      "notes": " "
+    },
+    {
+      "parameters": {
+        "toolDescription": "Gets the current exchange rate of the euro against a given currency. Requires the lowercase symbol of that currency.",
+        "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json",
+        "options": {},
+        "optimizeResponse": true,
+        "dataField": "eur",
+        "fieldsToInclude": "selected",
+        "fields": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fields', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1248,
+        528
+      ],
+      "id": "a136986c-ccde-40e1-b326-c24c96c57756",
+      "name": "eur_exchange_rate"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Check if the text contains profanity.",
+        "url": "https://www.purgomalum.com/service/containsprofanity",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "595b24ff-0d51-4eec-883b-cb534c4459a9",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "contains_profanity",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "creator": "",
+      "position": [
+        704,
+        528
+      ],
+      "typeVersion": 4.2,
+      "notes": " "
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Gets the current date.",
+        "includeTime": false,
+        "outputFieldName": "now_day_difference",
+        "options": {}
+      },
+      "id": "27d5317b-2bec-495b-a484-f17e2cec7388",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "current_date",
+      "type": "n8n-nodes-base.dateTimeTool",
+      "creator": "",
+      "position": [
+        832,
+        528
+      ],
+      "typeVersion": 2,
+      "notes": " "
+    },
+    {
+      "parameters": {
+        "toolDescription": "Generate a MD5 hash by taking an input string of an any length and encoding it into a 128-bit fingerprint.",
+        "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Value', ``, 'string') }}",
+        "dataPropertyName": "password"
+      },
+      "id": "80ff31fe-faac-4658-8a5d-7c3323bbcfbb",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "create_md5_hash",
+      "type": "n8n-nodes-base.cryptoTool",
+      "creator": "",
+      "position": [
+        960,
+        528
+      ],
+      "typeVersion": 1,
+      "notes": " "
+    },
+    {
+      "parameters": {
+        "toolDescription": "Gets the latest BBC news.",
+        "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        "options": {}
+      },
+      "id": "a0af02b6-032a-495e-8de8-b7fdd0a7c242",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "bbc_news",
+      "type": "n8n-nodes-base.rssFeedReadTool",
+      "creator": "",
+      "position": [
+        1088,
+        528
+      ],
+      "typeVersion": 1.2,
+      "notes": " "
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example Chat Window": {
+      "main": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "eur_exchange_rate": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "contains_profanity": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "current_date": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_md5_hash": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bbc_news": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bfed3f97-6cee-432b-96d0-e820080c5069",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2219bc5ab6ff2bb76eb18fec7e708762f0f4619815819fdeb3296328efa73821"
+  },
+  "id": "wqFjgvxPJhajmIuB",
+  "tags": []
+}
